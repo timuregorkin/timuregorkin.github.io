@@ -27,16 +27,16 @@ function generateLevel() {
 
 function create(obj) {
   // TODO 4: Create a game object based on its type and kind
-  if(obj === "obstacle") {
-    makeObstacle();
+  if(obj.type === "obstacle") {
+    makeObstacle(obj);
   } else if(obj === "enemy") {
-    makeEnemy();
+    makeEnemy(obj);
   } else if(obj === "powerup") {
-    makePowerup();
+    makePowerup(obj);
   } else if(obj === "goal") {
-    makeGoal();
+    makeGoal(obj);
   } else if(obj === "platform") {
-    makePlatform();
+    makePlatform(obj);
   }
 }
 
@@ -64,10 +64,10 @@ function handleProjectileCollisions() {
   // TODO 8: Handle collisions between projectiles and enemies
   for(var i = 0; i < gameObjects.length; i++) {
     var currentObject = gameObjects[i];
-    for(var j = 0; i < projectiles.length; j++) {
+    for(var j = 0; j < projectiles.length; j++) {
       var currentProjectile = projectiles[j];
       if(isCollidingWithProjectile(currentObject, currentProjectile)) {
-        handleProjectileCollision(j, i)
+        handleProjectileCollision(j, i)//bruh
       }
     }
   }
@@ -79,7 +79,7 @@ function handleHallebotGenericCollisions() {
     var currentObject = gameObjects[i];
     if(currentObject.type !== "platform") {
       if(isGenericCollision(currentObject) === true) {
-        handleHallebotGenericCollisions(i);
+        handleHallebotGenericCollision(i);
       }
     }
   }
