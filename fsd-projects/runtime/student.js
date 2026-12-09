@@ -3,14 +3,14 @@ function moveScenery() {
   for(var i = 0; i < scenery.building.instances.length; i++) {
     var buildingInstance = scenery.building.instances[i];
     buildingInstance.x += buildingInstance.speedX - currentLevel.speed;
-    if(buildingInstance.x + buildingInstance.width === 0) {
+    if(buildingInstance.x + buildingInstance.width < 0) {
       buildingInstance.x = scenery.building.loopWidth;
     }
   };
   for(var i = 0; i < scenery.lamp.instances.length; i++) {
     var lampInstance = scenery.lamp.instances[i];
     lampInstance.x += lampInstance.speedX - currentLevel.speed;
-    if(lampInstance.x + lampInstance.width === 0) {
+    if(lampInstance.x + lampInstance.width < 0) {
       lampInstance.x = scenery.lamp.loopWidth;
     }
   };
@@ -19,29 +19,81 @@ function moveScenery() {
 
 function generateLevel() {
   // TODO 3: Generate the current level's game objects
-  
+  for(var i = 0; i < currentLevel.gameObjects.length; i++) {
+    var currentObject = currentLevel.gameObjects[i];
+    create(currentObject);
+  }
 }
 
 function create(obj) {
   // TODO 4: Create a game object based on its type and kind
+  if(obj === "obstacle") {
+    makeObstacle();
+  } else if(obj === "enemy") {
+    makeEnemy();
+  } else if(obj === "powerup") {
+    makePowerup();
+  } else if(obj === "goal") {
+    makeGoal();
+  } else if(obj === "platform") {
+    makePlatform();
+  }
 }
 
 function filterObjects(type) {
   // TODO 5: Return only the game objects of the specified type
+  var filtered = [];
+  for(var i = 0; i < gameObjects.length; i++) {
+    if(gameObjects[i].type === type) {
+      filtered.push(gameObjects[i]);
+    }
+  }
+  //console.log(filtered);
+  return filtered;
 }
 
 function moveGameObjects(objectList) {
   // TODO 6: Move all game objects of a single type based on speeds
+  for(var i = 0; i < objectList.length ; i++) {
+    var currentObject = objectList[i];
+    currentObject.x += currentObject.speedX - currentLevel.speed;
+  }
 }
 
 function handleProjectileCollisions() {
   // TODO 8: Handle collisions between projectiles and enemies
+  for(var i = 0; i < gameObjects.length; i++) {
+    var currentObject = gameObjects[i];
+    for(var j = 0; i < projectiles.length; j++) {
+      var currentProjectile = projectiles[j];
+      if(isCollidingWithProjectile(currentObject, currentProjectile)) {
+        handleProjectileCollision(j, i)
+      }
+    }
+  }
 }
 
 function handleHallebotGenericCollisions() {
   // TODO 9: Handle collisions between Hallebot and game objects
+  for(var i = 0; i < gameObjects.length; i++) {
+    var currentObject = gameObjects[i];
+    if(currentObject.type !== "platform") {
+      if(isGenericCollision(currentObject) === true) {
+        handleHallebotGenericCollisions(i);
+      }
+    }
+  }
 }
 
 function triggerLevelTransition() {
   // TODO 10: Transition to the next level or show win screen
+  currentLevelIndex++;
+  gameObjecs = [];
+  if(currentLevelIndex >= LEVELS.length) {
+    player.winConditionMet = true;
+  } else {
+    currentLevel = LEVELS[currentLevelIndex];
+    generateLevel();
+  }
+
 }
